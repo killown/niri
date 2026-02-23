@@ -49,6 +49,8 @@ pub fn handle_msg(mut msg: Msg, json: bool) -> anyhow::Result<()> {
         Msg::RequestError => Request::ReturnError,
         Msg::OverviewState => Request::OverviewState,
         Msg::Casts => Request::Casts,
+        Msg::CursorPosition => Request::CursorPosition,
+        Msg::MoveCursor { x, y } => Request::MoveCursor { x: *x, y: *y },
     };
 
     let mut socket = Socket::connect().context("error connecting to the niri socket")?;
@@ -549,6 +551,22 @@ pub fn handle_msg(mut msg: Msg, json: bool) -> anyhow::Result<()> {
                 print_cast(&cast);
                 println!();
             }
+        }
+        Msg::CursorPosition => {
+            let Response::CursorPosition { x, y } = response else {
+                bail!("unexpected response: expected CursorPosition, got {response:?}");
+            };
+
+            if json {
+                println!("{}", json!({ "x": x, "y": y }));
+            } else {
+                println!("{}, {}", fmt_rounded(x), fmt_rounded(y));
+            }
+        }
+        Msg::MoveCursor { .. } => {
+            let Response::Handled = response else {
+                bail!("unexpected response: expected Handled, got {response:?}");
+            };
         }
     }
 

@@ -65,6 +65,8 @@ pub mod state;
 #[derive(Debug, Serialize, Deserialize, Clone)]
 #[cfg_attr(feature = "json-schema", derive(schemars::JsonSchema))]
 pub enum Request {
+    /// Request the current cursor position in absolute coordinates.
+    CursorPosition,
     /// Request the version string for the running niri instance.
     Version,
     /// Request information about connected outputs.
@@ -119,6 +121,13 @@ pub enum Request {
     OverviewState,
     /// Request information about screencasts.
     Casts,
+    /// Move the cursor to absolute coordinates.
+    MoveCursor {
+        /// Absolute X coordinate.
+        x: f64,
+        /// Absolute Y coordinate.
+        y: f64,
+    },
 }
 
 /// Reply from niri to client.
@@ -165,6 +174,13 @@ pub enum Response {
     OverviewState(Overview),
     /// Information about screencasts.
     Casts(Vec<Cast>),
+    /// The current cursor position in absolute coordinates.
+    CursorPosition {
+        /// Absolute X coordinate.
+        x: f64,
+        /// Absolute Y coordinate.
+        y: f64,
+    },
 }
 
 /// Overview information.

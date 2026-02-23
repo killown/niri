@@ -109,6 +109,12 @@ pub enum Msg {
     OverviewState,
     /// List screencasts.
     Casts,
+    /// Get the current cursor position
+    CursorPosition,
+    MoveCursor {
+        x: f64,
+        y: f64,
+    },
 }
 
 #[derive(Clone, Debug, clap::ValueEnum)]

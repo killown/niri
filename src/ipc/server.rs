@@ -455,6 +455,28 @@ async fn process(ctx: &ClientCtx, request: Request) -> Reply {
             let casts = state.casts.casts.values().cloned().collect();
             Response::Casts(casts)
         }
+        Request::CursorPosition => {
+            let (tx, rx) = async_channel::bounded::<(f64, f64)>(1);
+            ctx.event_loop.insert_idle(move |state| {
+                let pointer = state.niri.seat.get_pointer().unwrap();
+                let pos = pointer.current_location();
+                let _ = tx.send_blocking((pos.x, pos.y));
+            });
+            let result = rx.recv().await;
+            let (x, y) = result.map_err(|_| String::from("error getting cursor position"))?;
+            Response::CursorPosition { x, y }
+        }
+        Request::MoveCursor { x, y } => {
+            ctx.event_loop.insert_idle(move |state| {
+                state
+                    .niri
+                    .seat
+                    .get_pointer()
+                    .unwrap()
+                    .set_location((x, y).into());
+            });
+            Response::Handled
+        }
     };
 
     Ok(response)
